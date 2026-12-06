@@ -7,6 +7,17 @@ const ZALO_URL = "https://zalo.me/0968144142";
 const FB_URL = "https://www.facebook.com/pham.nhi.96155";
 const ORDER_EMAIL = "phamthidi142@gmail.com";
 const FORMSUBMIT_AJAX_URL = `https://formsubmit.co/ajax/${ORDER_EMAIL}`;
+const GOOGLE_FORM_VIEW_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLScFQLWHMVEBSHnYH_R0ztxqsWTPyPUa2C0Qv3zAxmiFtdvqZA/viewform";
+const GOOGLE_FORM_SUBMIT_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLScFQLWHMVEBSHnYH_R0ztxqsWTPyPUa2C0Qv3zAxmiFtdvqZA/formResponse";
+const GFORM_ENTRIES = {
+  name: "entry.99529137",
+  phone: "entry.1227214770",
+  address: "entry.1276181198",
+  items: "entry.958679889",
+  note: "entry.920180444"
+};
 const HOTLINE_DISPLAY = "0968.144.142";
 
 const CATEGORIES = [
@@ -425,12 +436,46 @@ function composeOrderMessage() {
   return lines.join("\n");
 }
 
+function getOrderItemsSummary() {
+  if (cart.size === 0) return "";
+  const lines = [];
+  let idx = 1;
+  cart.forEach((qty, id) => {
+    const p = PRODUCTS.find((item) => item.id === id);
+    if (p) {
+      lines.push(`${idx}. ${p.name} — SL: ${qty} phần (${p.price})`);
+      idx++;
+    }
+  });
+  return lines.join("\n");
+}
+
 function updateMailtoHref() {
   const link = document.getElementById("mailtoFallbackLink");
-  if (!link) return;
-  const subject = encodeURIComponent("Đơn Đặt Hàng — Hải Sản Bình Định");
-  const body = encodeURIComponent(composeOrderMessage());
-  link.href = `mailto:${ORDER_EMAIL}?subject=${subject}&body=${body}`;
+  if (link) {
+    const subject = encodeURIComponent("Đơn Đặt Hàng — Hải Sản Bình Định");
+    const body = encodeURIComponent(composeOrderMessage());
+    link.href = `mailto:${ORDER_EMAIL}?subject=${subject}&body=${body}`;
+  }
+
+  // Also dynamically update Google Form pre-fill URL with selected items & customer info!
+  const gformLink = document.getElementById("googleFormOrderBtn");
+  if (gformLink) {
+    const params = new URLSearchParams({ usp: "pp_url" });
+    const nameVal = (document.getElementById("customerName")?.value || "").trim();
+    const phoneVal = (document.getElementById("customerPhone")?.value || "").trim();
+    const addrVal = (document.getElementById("customerAddress")?.value || "").trim();
+    const noteVal = (document.getElementById("orderNoteInput")?.value || "").trim();
+    const itemsVal = getOrderItemsSummary();
+
+    if (nameVal) params.set(GFORM_ENTRIES.name, nameVal);
+    if (phoneVal) params.set(GFORM_ENTRIES.phone, phoneVal);
+    if (addrVal) params.set(GFORM_ENTRIES.address, addrVal);
+    if (itemsVal) params.set(GFORM_ENTRIES.items, itemsVal);
+    if (noteVal) params.set(GFORM_ENTRIES.note, noteVal);
+
+    gformLink.href = `${GOOGLE_FORM_VIEW_URL}?${params.toString()}`;
+  }
 }
 
 function renderMiniOrder() {
@@ -653,50 +698,72 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const fullMessage = composeOrderMessage();
+      const itemsText = getOrderItemsSummary() || (noteEl && noteEl.value.trim()) || "Tư vấn đặt hàng";
       const originalBtnText = submitBtn ? submitBtn.textContent : "";
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "⏳ Đang gửi đơn về email...";
+        submitBtn.textContent = "⏳ Đang gửi đơn về Email & Google Form...";
       }
       if (statusEl) statusEl.className = "form-status";
 
-      try {
-        const resp = await fetch(FORMSUBMIT_AJAX_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json"
-          },
-          body: JSON.stringify({
-            _subject: `Đơn Đặt Hàng Hải Sản Bình Định — ${nameEl.value.trim()} (${phoneEl.value.trim()})`,
-            _template: "table",
-            _captcha: "false",
-            "Khách hàng": nameEl.value.trim(),
-            "Số điện thoại / Zalo": phoneEl.value.trim(),
-            "Địa chỉ giao hàng": addrEl.value.trim(),
-            "Ghi chú": (noteEl && noteEl.value.trim()) || "Không có",
-            "Chi tiết đơn hàng": fullMessage
-          })
-        });
+      // Submit in parallel to BOTH Email (FormSubmit -> phamthidi142@gmail.com) AND Google Form!
+      const gformData = new FormData();
+      gformData.append(GFORM_ENTRIES.name, nameEl.value.trim());
+      gformData.append(GFORM_ENTRIES.phone, phoneEl.value.trim());
+      gformData.append(GFORM_ENTRIES.address, addrEl.value.trim());
+      gformData.append(GFORM_ENTRIES.items, itemsText);
+      gformData.append(GFORM_ENTRIES.note, (noteEl && noteEl.value.trim()) || "");
 
+      const gformPromise = fetch(GOOGLE_FORM_SUBMIT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: gformData
+      }).then(() => true).catch(() => false);
+
+      const emailPromise = fetch(FORMSUBMIT_AJAX_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          _subject: `Đơn Đặt Hàng Hải Sản Bình Định — ${nameEl.value.trim()} (${phoneEl.value.trim()})`,
+          _template: "table",
+          _captcha: "false",
+          "Khách hàng": nameEl.value.trim(),
+          "Số điện thoại / Zalo": phoneEl.value.trim(),
+          "Địa chỉ giao hàng": addrEl.value.trim(),
+          "Ghi chú": (noteEl && noteEl.value.trim()) || "Không có",
+          "Chi tiết đơn hàng": fullMessage
+        })
+      }).then(async (resp) => {
         const data = await resp.json().catch(() => ({}));
-        if (resp.ok && (data.success === "true" || data.success === true || resp.status === 200)) {
+        return resp.ok && (data.success === "true" || data.success === true || resp.status === 200);
+      }).catch(() => false);
+
+      try {
+        const [emailOk, gformOk] = await Promise.all([emailPromise, gformPromise]);
+        if (emailOk || gformOk) {
+          const channels = [
+            emailOk ? `Email (${ORDER_EMAIL})` : "",
+            gformOk ? "Google Form" : ""
+          ].filter(Boolean).join(" & ");
           setStatus(
             "success",
-            `✅ Đã gửi đơn hàng thành công tới ${ORDER_EMAIL}! Út Nhị sẽ liên hệ xác nhận qua số ${phoneEl.value.trim()} sớm nhất.`
+            `✅ Đã gửi đơn hàng thành công qua ${channels}! Út Nhị sẽ liên hệ xác nhận qua số ${phoneEl.value.trim()} sớm nhất.`
           );
-          showToast("Đã gửi đơn đặt hàng qua Email thành công!");
+          showToast(`Đã gửi đơn thành công qua ${channels}!`);
           cart.clear();
           emailForm.reset();
           renderProducts();
           renderMiniOrder();
         } else {
-          throw new Error(data.message || "Không thể gửi tự động");
+          throw new Error("Cả 2 kênh gửi tự động tạm gián đoạn");
         }
       } catch (_) {
         setStatus(
           "error",
-          `⚠️ Kết nối gửi tự động tạm gián đoạn. Quý khách bấm dòng "Mở trực tiếp ứng dụng Email" bên dưới hoặc bấm "Copy & Gửi Zalo 0968.144.142" để gửi ngay nhé!`
+          `⚠️ Kết nối gửi tự động tạm gián đoạn. Quý khách bấm "Mở Link Đặt Hàng Google Form" hoặc "Copy & Gửi Zalo 0968.144.142" bên dưới để gửi ngay nhé!`
         );
         updateMailtoHref();
       } finally {

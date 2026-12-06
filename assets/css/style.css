@@ -465,6 +465,16 @@ textarea {
   background: var(--fb-blue-hover);
 }
 
+.btn-gform {
+  background: #673ab7;
+  color: var(--white);
+  box-shadow: 0 8px 22px rgba(103, 58, 183, 0.28);
+}
+
+.btn-gform:hover {
+  background: #562da0;
+}
+
 .btn-ocean {
   background: var(--ocean-800);
   color: var(--white);
