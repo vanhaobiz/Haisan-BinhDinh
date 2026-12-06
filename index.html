@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hải Sản Bình Định — Tươi Ngon Chuẩn Vị Biển Quê | Zalo 0968.144.142</title>
+  <meta
+    name="description"
+    content="Hải Sản Bình Định chính gốc Hoài Nhơn — Mực câu mi-nơ, cá biển tươi ghe thúng, hải sản khô 1 nắng và đặc sản chả cá, chả ram tôm đất, chả bò Bình Định. Đặt hàng nhanh Zalo 0968.144.142."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <!-- =======================================================
+       THANH ĐIỀU HƯỚNG CỐ ĐỊNH + NÚT TĂNG/GIẢM CỠ CHỮ (A- / A+)
+       ======================================================= -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#trang-chu" class="brand-link" aria-label="Hải Sản Bình Định - Trang chủ">
+        <img
+          src="assets/images/avatar.jpg"
+          alt="Ảnh đại diện Hải Sản Bình Định - Út Nhị"
+          class="brand-avatar"
+        />
+        <span class="brand-text">
+          <span class="brand-name">Hải Sản Bình Định</span>
+          <span class="brand-sub">Út Nhị • Hoài Nhơn, Bình Định</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Điều hướng chính 6 phần">
+        <a href="#trang-chu">Trang chủ</a>
+        <a href="#cam-ket">Cam kết</a>
+        <a href="#thuc-don">Thực đơn</a>
+        <a href="#hang-ve">Hàng về thực tế</a>
+        <a href="#huong-dan">Đặt hàng</a>
+        <a href="#lien-he">Liên hệ</a>
+      </nav>
+
+      <div class="nav-tools">
+        <div class="font-controls" role="group" aria-label="Điều chỉnh cỡ chữ">
+          <button type="button" id="fontDecBtn" class="font-btn" title="Giảm cỡ chữ" aria-label="Giảm cỡ chữ">A-</button>
+          <span id="fontScaleLabel" class="font-scale-label">100%</span>
+          <button type="button" id="fontIncBtn" class="font-btn" title="Tăng cỡ chữ" aria-label="Tăng cỡ chữ">A+</button>
+        </div>
+
+        <button type="button" id="navCartBtn" class="nav-cart-btn" aria-label="Xem giỏ hàng nhanh">
+          <span class="nav-cart-icon" aria-hidden="true">🧺</span>
+          <span class="nav-cart-text">Đơn hàng</span>
+          <span id="navCartCount" class="nav-cart-count">0</span>
+        </button>
+
+        <button
+          type="button"
+          id="mobileMenuBtn"
+          class="mobile-menu-btn"
+          aria-label="Mở menu điều hướng"
+          aria-expanded="false"
+        >
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileDrawer" class="mobile-drawer" aria-label="Menu di động">
+      <a href="#trang-chu">1. Trang Chủ &amp; Banner</a>
+      <a href="#cam-ket">2. Cam Kết Chất Lượng Biển Quê</a>
+      <a href="#thuc-don">3. Thực Đơn Hải Sản</a>
+      <a href="#hang-ve">4. Hình Ảnh Hàng Về Thực Tế</a>
+      <a href="#huong-dan">5. Hướng Dẫn Đặt Hàng &amp; Giao Nhận</a>
+      <a href="#lien-he">6. Kết Nối Chính Chủ &amp; Liên Hệ</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- =======================================================
+         PHẦN 1 — TRANG CHỦ & BANNER NỔI BẬT
+         ======================================================= -->
+    <section id="trang-chu" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-badge">🌊 Chính gốc biển Hoài Nhơn, Bình Định • Không qua trung gian</div>
+          <h1 class="hero-title">
+            Hải Sản <span>Bình Định</span><br />
+            Tươi Ngon Chuẩn Vị Biển Quê
+          </h1>
+          <p class="hero-slogan">
+            Hải sản ghe thúng đánh bắt trong ngày: mực câu chớp mi-nơ, cá biển tươi rói, hải sản khô 1 nắng và đặc sản chả cá – chả ram tôm đất – chả bò xứ Nẫu đóng gói sạch sẽ, giao tận bếp nhà bạn.
+          </p>
+
+          <div class="hero-highlights">
+            <span class="hero-pill">✓ Mực câu &amp; cá ghe tươi mỗi ngày</span>
+            <span class="hero-pill">✓ Hút chân không &amp; thùng đá chuẩn lạnh</span>
+            <span class="hero-pill">✓ Giao TP.HCM, Đồng Nai &amp; toàn quốc</span>
+          </div>
+
+          <div class="hero-actions">
+            <a href="#thuc-don" class="btn btn-coral">🦐 Xem Thực Đơn Hải Sản</a>
+            <a
+              href="https://zalo.me/0968144142"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-white"
+            >
+              💬 Đặt Hàng Zalo: 0968.144.142
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-cover-wrap">
+            <img
+              src="assets/images/cover.jpg"
+              alt="Ảnh bìa Hải Sản Bình Định tươi ngon mỗi ngày"
+              class="hero-cover-img"
+            />
+            <span class="hero-cover-tag">⭐ Hàng thật 100% từ biển quê</span>
+          </div>
+          <div class="hero-owner-bar">
+            <img
+              src="assets/images/avatar.jpg"
+              alt="Chủ shop ElySubi Pham - Út Nhị Hải Sản Bình Định"
+              class="hero-owner-avatar"
+            />
+            <div class="hero-owner-info">
+              <h2>ElySubi Pham (Út Nhị)</h2>
+              <p>Quê Hoài Nhơn, Bình Định • Phục vụ cư dân TP.HCM, Đồng Nai (Samsora Riverside) &amp; gửi hàng toàn quốc</p>
+            </div>
+          </div>
+          <div class="hero-owner-stats">
+            <div class="stat-box">
+              <strong>14+ Món</strong>
+              <span>Hải sản &amp; đặc sản</span>
+            </div>
+            <div class="stat-box">
+              <strong>100% Sạch</strong>
+              <span>Không chất bảo quản</span>
+            </div>
+            <div class="stat-box">
+              <strong>0968.144.142</strong>
+              <span>Zalo / Hotline</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         PHẦN 2 — CAM KẾT CHẤT LƯỢNG BIỂN QUÊ
+         ======================================================= -->
+    <section id="cam-ket" class="section section-tint">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Phần 2 • Cam Kết Biển Quê</span>
+          <h2 class="section-title">Tươi Từ Ghe Thúng Đến Tận Bếp Gia Đình</h2>
+          <p class="section-desc">
+            Mỗi ký cá, khay mực và cây chả đều được tuyển chọn trực tiếp từ quê nhà Hoài Nhơn – Bình Định, đảm bảo giữ trọn độ ngọt tự nhiên và sự an tâm tuyệt đối.
+          </p>
+        </div>
+
+        <div class="commit-grid">
+          <div class="commit-card">
+            <div class="commit-icon" aria-hidden="true">⚓</div>
+            <h3>Nguồn Gốc Bình Định Chính Gốc</h3>
+            <p>
+              Hải sản lấy trực tiếp từ ghe câu, thúng xuồng ngư dân Hoài Nhơn (Bình Định) cùng đặc sản chả truyền thống quê nhà, giá tận gốc không qua trung gian.
+            </p>
+          </div>
+
+          <div class="commit-card">
+            <div class="commit-icon" aria-hidden="true">🐟</div>
+            <h3>Đánh Bắt Tươi Mới Mỗi Ngày</h3>
+            <p>
+              Mực câu lên bờ còn ánh mi-nơ, cá biển mắt trong veo, thịt săn chắc ngọt tự nhiên. Tuyệt đối không ngâm nước tăng trọng, không chất bảo quản.
+            </p>
+          </div>
+
+          <div class="commit-card">
+            <div class="commit-icon" aria-hidden="true">❄️</div>
+            <h3>Đóng Gói Sạch Sẽ Chuẩn Lạnh</h3>
+            <p>
+              Sơ chế kỹ lưỡng, chia phần vừa ăn, đóng túi hút chân không sạch gọn và bảo quản cấp đông sâu/thùng đá xốp xuyên suốt hành trình vận chuyển.
+            </p>
+          </div>
+
+          <div class="commit-card">
+            <div class="commit-icon" aria-hidden="true">🚚</div>
+            <h3>Giao Hàng Nhanh &amp; Chu Đáo</h3>
+            <p>
+              Trả đơn đều đặn mỗi tuần cho khách khu vực TP.HCM, Đồng Nai (Cư dân Samsora Riverside) và đóng thùng gửi đi các tỉnh nhanh chóng, nhiệt tình.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         PHẦN 3 — THỰC ĐƠN HẢI SẢN (LỌC NHÓM + GIỎ HÀNG NHANH)
+         ======================================================= -->
+    <section id="thuc-don" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Phần 3 • Thực Đơn Hải Sản</span>
+          <h2 class="section-title">Thực Đơn Hải Sản &amp; Đặc Sản Bình Định</h2>
+          <p class="section-desc">
+            Chọn lọc 14 món bán chạy nhất từ trang chính chủ. Quý khách bấm <strong>"Chọn Đặt Món"</strong> nhiều sản phẩm để tạo tin nhắn đơn hàng gửi Zalo cực nhanh!
+          </p>
+        </div>
+
+        <div class="menu-controls">
+          <div id="filterTabs" class="filter-tabs" role="tablist" aria-label="Lọc nhóm sản phẩm"></div>
+
+          <div class="search-box">
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Tìm nhanh: mực câu, cá đù, chả cá..."
+              aria-label="Tìm kiếm món hải sản"
+            />
+            <button type="button" id="searchClear" class="search-clear" aria-label="Xóa từ khóa">✕</button>
+          </div>
+        </div>
+
+        <div id="productGrid" class="product-grid"></div>
+
+        <!-- GIỎ HÀNG NHANH (MINI ORDER) -->
+        <div id="gio-hang-nhanh" class="mini-order-panel">
+          <div class="mini-order-head">
+            <h3>🧺 Giỏ Hàng Nhanh (<span id="miniOrderCount">0</span> phần đã chọn)</h3>
+            <button type="button" id="clearCartBtn" class="btn-clear-cart">Làm trống đơn</button>
+          </div>
+
+          <div class="mini-order-grid">
+            <div>
+              <div id="cartList" class="cart-list"></div>
+              <input
+                type="text"
+                id="orderNoteInput"
+                class="order-note-input"
+                placeholder="Ghi chú thêm (VD: giao chiều nay, địa chỉ/căn hộ, làm sạch giúp...)"
+                aria-label="Ghi chú đơn hàng hoặc địa chỉ giao"
+              />
+            </div>
+
+            <div class="order-preview-box">
+              <p class="order-preview-label">📋 Tin nhắn đơn hàng tổng hợp tự động:</p>
+              <textarea
+                id="orderMessageBox"
+                class="order-message-text"
+                readonly
+                aria-label="Nội dung tin nhắn đơn hàng"
+              ></textarea>
+
+              <div class="order-cta-group">
+                <button type="button" id="copyZaloBtn" class="btn btn-zalo">
+                  💬 Copy Đơn &amp; Gửi Zalo 0968.144.142
+                </button>
+                <button type="button" id="copyFbBtn" class="btn btn-fb">
+                  📘 Nhắn Facebook Đặt Hàng
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         PHẦN 4 — HÌNH ẢNH HÀNG VỀ THỰC TẾ
+         ======================================================= -->
+    <section id="hang-ve" class="section section-sand">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Phần 4 • Hàng Về Thực Tế</span>
+          <h2 class="section-title">Hình Ảnh Các Chuyến Hàng &amp; Đóng Gói Thực Tế</h2>
+          <p class="section-desc">
+            100% ảnh chụp thật các đợt hàng về từ biển Bình Định — đóng khay gọn gàng, hút chân không, ướp đá thùng xốp cẩn thận trước khi giao tới tay khách hàng. (Bấm vào ảnh để xem phóng to)
+          </p>
+        </div>
+
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         PHẦN 5 — HƯỚNG DẪN ĐẶT HÀNG & GIAO NHẬN
+         ======================================================= -->
+    <section id="huong-dan" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Phần 5 • Đặt Hàng &amp; Giao Nhận</span>
+          <h2 class="section-title">Quy Trình Đặt Hàng 3 Bước Đơn Giản</h2>
+          <p class="section-desc">
+            Đặt hải sản biển quê nhanh gọn chỉ trong 1 phút — thuận tiện cho mọi lứa tuổi sử dụng trên điện thoại lẫn máy tính.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <h3>Chọn Món Trong Thực Đơn</h3>
+            <p>
+              Xem thực đơn theo nhóm (Hải sản tươi sống, Khô – 1 nắng, Đặc sản Bình Định) và bấm <strong>"Chọn Đặt Món"</strong> cho các món gia đình yêu thích.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <h3>Gửi Đơn Qua Zalo Hoặc Facebook</h3>
+            <p>
+              Bấm nút <strong>Copy Đơn &amp; Gửi Zalo 0968.144.142</strong> hoặc nhắn tin Facebook chính chủ để Út Nhị xác nhận size hàng tươi nhất trong ngày và thời gian giao.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <h3>Nhận Hàng Tươi Ngon Tận Nhà</h3>
+            <p>
+              Hải sản được đóng gói hút chân không / thùng đá lạnh chỉn chu và giao nhanh tận nhà. Quý khách kiểm tra hàng tươi ngon trước khi yên tâm thưởng thức.
+            </p>
+          </div>
+        </div>
+
+        <div class="guide-cta-bar">
+          <p>Cần tư vấn nhanh loại cá/mực mới lên ghe hôm nay?</p>
+          <a href="tel:0968144142" class="btn btn-coral">📞 Gọi Ngay: 0968.144.142</a>
+          <a
+            href="https://zalo.me/0968144142"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-zalo"
+          >
+            💬 Chat Zalo: 0968.144.142
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         PHẦN 6 — KẾT NỐI CHÍNH CHỦ & LIÊN HỆ
+         ======================================================= -->
+    <section id="lien-he" class="section section-ocean">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Phần 6 • Kết Nối Chính Chủ</span>
+          <h2 class="section-title">Liên Hệ Đặt Hàng Hải Sản Bình Định</h2>
+          <p class="section-desc">
+            Kết nối trực tiếp với chủ shop để xem lịch ghe về mỗi tuần, đặt hải sản tươi sạch và đặc sản xứ Nẫu chuẩn vị quê nhà.
+          </p>
+        </div>
+
+        <div class="contact-card">
+          <div>
+            <div class="owner-profile">
+              <img
+                src="assets/images/avatar.jpg"
+                alt="Chủ trang Facebook ElySubi Pham - Hải Sản Bình Định"
+              />
+              <div>
+                <h3>Hải Sản Bình Định — Út Nhị</h3>
+                <p>Trang chính chủ: <strong>ElySubi Pham</strong></p>
+                <p>Chuyên hải sản ghe câu Hoài Nhơn &amp; đặc sản Bình Định truyền thống</p>
+              </div>
+            </div>
+
+            <ul class="contact-meta">
+              <li>📍 <strong>Nguồn hàng:</strong> Biển Hoài Nhơn, Bình Định</li>
+              <li>🚚 <strong>Khu vực giao nhanh:</strong> TP.HCM, Đồng Nai (Cư dân Samsora Riverside 10.11) &amp; gửi hàng toàn quốc</li>
+              <li>📞 <strong>Zalo / Hotline đặt hàng:</strong> 0968.144.142</li>
+              <li>⏰ <strong>Tư vấn &amp; chốt đơn:</strong> Phục vụ mỗi ngày, trả đơn tươi đều đặn theo chuyến ghe</li>
+            </ul>
+          </div>
+
+          <div class="contact-buttons">
+            <a
+              href="https://zalo.me/0968144142"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-zalo"
+            >
+              💬 Chat Zalo Đặt Hàng: 0968.144.142
+            </a>
+            <a href="tel:0968144142" class="btn btn-coral">
+              📞 Gọi Hotline: 0968.144.142
+            </a>
+            <a
+              href="https://www.facebook.com/pham.nhi.96155"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-white"
+            >
+              📘 Kết Nối Facebook Chính Chủ
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Hải Sản Bình Định (Út Nhị)</strong> — Tươi ngon chuẩn vị biển quê Hoài Nhơn. Hotline/Zalo:
+        <a href="tel:0968144142"><strong>0968.144.142</strong></a>
+      </div>
+      <div class="footer-links">
+        <a href="#trang-chu">Trang chủ</a>
+        <a href="#cam-ket">Cam kết</a>
+        <a href="#thuc-don">Thực đơn</a>
+        <a href="#hang-ve">Hàng về</a>
+        <a href="#huong-dan">Đặt hàng</a>
+        <a href="#lien-he">Liên hệ</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CỤM NÚT NỔI GÓC DƯỚI BÊN PHẢI (ZALO + GỌI ĐIỆN + ĐƠN HÀNG) -->
+  <div class="floating-cta" aria-label="Liên hệ nhanh">
+    <button type="button" id="floatCartBtn" class="float-btn float-cart" aria-label="Xem đơn hàng đã chọn">
+      🧺 Đơn (<span id="floatCartCount">0</span>)
+    </button>
+    <a
+      href="https://zalo.me/0968144142"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="float-btn float-zalo"
+      aria-label="Chat Zalo 0968.144.142"
+    >
+      💬 Zalo
+    </a>
+    <a href="tel:0968144142" class="float-btn float-call" aria-label="Gọi Hotline 0968.144.142">
+      📞 Gọi 0968.144.142
+    </a>
+  </div>
+
+  <!-- LIGHTBOX PHÓNG TO ẢNH -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="lightbox-content">
+      <button type="button" id="lightboxClose" class="lightbox-close" aria-label="Đóng ảnh">✕</button>
+      <img id="lightboxImg" src="" alt="" />
+      <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <!-- THÔNG BÁO TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
