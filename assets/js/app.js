@@ -5,6 +5,8 @@
 
 const ZALO_URL = "https://zalo.me/0968144142";
 const FB_URL = "https://www.facebook.com/pham.nhi.96155";
+const ORDER_EMAIL = "phamthidi142@gmail.com";
+const FORMSUBMIT_AJAX_URL = `https://formsubmit.co/ajax/${ORDER_EMAIL}`;
 const HOTLINE_DISPLAY = "0968.144.142";
 
 const CATEGORIES = [
@@ -388,30 +390,47 @@ function updateCart(productId, action) {
 }
 
 function composeOrderMessage() {
+  const nameInput = document.getElementById("customerName");
+  const phoneInput = document.getElementById("customerPhone");
+  const addrInput = document.getElementById("customerAddress");
   const noteInput = document.getElementById("orderNoteInput");
+
+  const customerName = nameInput ? nameInput.value.trim() : "";
+  const customerPhone = phoneInput ? phoneInput.value.trim() : "";
+  const customerAddr = addrInput ? addrInput.value.trim() : "";
   const note = noteInput ? noteInput.value.trim() : "";
 
+  const lines = [];
   if (cart.size === 0) {
-    return (
-      `Chào Hải Sản Bình Định (Út Nhị), mình muốn tư vấn đặt hàng hải sản tươi & đặc sản Bình Định hôm nay.` +
-      (note ? `\nGhi chú: ${note}` : "")
-    );
+    lines.push("Chào Hải Sản Bình Định (Út Nhị), mình muốn tư vấn đặt hàng hải sản tươi & đặc sản Bình Định hôm nay.");
+  } else {
+    lines.push("Chào Hải Sản Bình Định (Út Nhị), mình đặt đơn gồm:");
+    let idx = 1;
+    cart.forEach((qty, id) => {
+      const p = PRODUCTS.find((item) => item.id === id);
+      if (p) {
+        lines.push(`${idx}. ${p.name} — SL: ${qty} phần (${p.price})`);
+        idx++;
+      }
+    });
   }
 
-  const lines = ["Chào Hải Sản Bình Định (Út Nhị), mình đặt đơn gồm:"];
-  let idx = 1;
-  cart.forEach((qty, id) => {
-    const p = PRODUCTS.find((item) => item.id === id);
-    if (p) {
-      lines.push(`${idx}. ${p.name} — SL: ${qty} phần (${p.price})`);
-      idx++;
-    }
-  });
-  if (note) {
-    lines.push(`Ghi chú / Địa chỉ giao: ${note}`);
+  if (customerName) lines.push(`Khách hàng: ${customerName}`);
+  if (customerPhone) lines.push(`SĐT / Zalo: ${customerPhone}`);
+  if (customerAddr) lines.push(`Địa chỉ giao: ${customerAddr}`);
+  if (note) lines.push(`Ghi chú: ${note}`);
+  if (cart.size > 0) {
+    lines.push("Nhờ shop kiểm tra hàng và xác nhận đơn giúp mình nhé!");
   }
-  lines.push("Nhờ shop kiểm tra hàng và báo tổng đơn giúp mình nhé!");
   return lines.join("\n");
+}
+
+function updateMailtoHref() {
+  const link = document.getElementById("mailtoFallbackLink");
+  if (!link) return;
+  const subject = encodeURIComponent("Đơn Đặt Hàng — Hải Sản Bình Định");
+  const body = encodeURIComponent(composeOrderMessage());
+  link.href = `mailto:${ORDER_EMAIL}?subject=${subject}&body=${body}`;
 }
 
 function renderMiniOrder() {
@@ -470,6 +489,7 @@ function renderMiniOrder() {
   if (msgBox) {
     msgBox.value = composeOrderMessage();
   }
+  updateMailtoHref();
 }
 
 async function copyOrderAndOpen(targetUrl, platformName) {
@@ -581,12 +601,110 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Order note updates preview live
-  const noteInput = document.getElementById("orderNoteInput");
-  if (noteInput) {
-    noteInput.addEventListener("input", () => {
-      const msgBox = document.getElementById("orderMessageBox");
-      if (msgBox) msgBox.value = composeOrderMessage();
+  // Customer info & order note update live preview + mailto link
+  ["customerName", "customerPhone", "customerAddress", "orderNoteInput"].forEach((fieldId) => {
+    const el = document.getElementById(fieldId);
+    if (el) {
+      el.addEventListener("input", () => {
+        el.classList.remove("invalid");
+        const msgBox = document.getElementById("orderMessageBox");
+        if (msgBox) msgBox.value = composeOrderMessage();
+        updateMailtoHref();
+      });
+    }
+  });
+
+  // Email Order Form Submit (FormSubmit AJAX -> phamthidi142@gmail.com + mailto fallback)
+  const emailForm = document.getElementById("emailOrderForm");
+  if (emailForm) {
+    emailForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById("customerName");
+      const phoneEl = document.getElementById("customerPhone");
+      const addrEl = document.getElementById("customerAddress");
+      const noteEl = document.getElementById("orderNoteInput");
+      const statusEl = document.getElementById("orderFormStatus");
+      const submitBtn = document.getElementById("sendEmailOrderBtn");
+
+      const setStatus = (type, text) => {
+        if (!statusEl) return;
+        statusEl.className = `form-status ${type}`;
+        statusEl.textContent = text;
+      };
+
+      // Validate required fields
+      let firstInvalid = null;
+      [nameEl, phoneEl, addrEl].forEach((el) => {
+        if (el && !el.value.trim()) {
+          el.classList.add("invalid");
+          if (!firstInvalid) firstInvalid = el;
+        }
+      });
+
+      if (firstInvalid) {
+        setStatus("error", "Vui lòng điền đầy đủ Họ tên, Số điện thoại và Địa chỉ giao hàng trước khi gửi đơn nhé!");
+        firstInvalid.focus();
+        return;
+      }
+
+      if (cart.size === 0 && !(noteEl && noteEl.value.trim())) {
+        setStatus("error", "Quý khách vui lòng chọn ít nhất 1 món trong thực đơn (hoặc ghi tên món cần đặt vào ô Ghi chú).");
+        return;
+      }
+
+      const fullMessage = composeOrderMessage();
+      const originalBtnText = submitBtn ? submitBtn.textContent : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "⏳ Đang gửi đơn về email...";
+      }
+      if (statusEl) statusEl.className = "form-status";
+
+      try {
+        const resp = await fetch(FORMSUBMIT_AJAX_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify({
+            _subject: `Đơn Đặt Hàng Hải Sản Bình Định — ${nameEl.value.trim()} (${phoneEl.value.trim()})`,
+            _template: "table",
+            _captcha: "false",
+            "Khách hàng": nameEl.value.trim(),
+            "Số điện thoại / Zalo": phoneEl.value.trim(),
+            "Địa chỉ giao hàng": addrEl.value.trim(),
+            "Ghi chú": (noteEl && noteEl.value.trim()) || "Không có",
+            "Chi tiết đơn hàng": fullMessage
+          })
+        });
+
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && (data.success === "true" || data.success === true || resp.status === 200)) {
+          setStatus(
+            "success",
+            `✅ Đã gửi đơn hàng thành công tới ${ORDER_EMAIL}! Út Nhị sẽ liên hệ xác nhận qua số ${phoneEl.value.trim()} sớm nhất.`
+          );
+          showToast("Đã gửi đơn đặt hàng qua Email thành công!");
+          cart.clear();
+          emailForm.reset();
+          renderProducts();
+          renderMiniOrder();
+        } else {
+          throw new Error(data.message || "Không thể gửi tự động");
+        }
+      } catch (_) {
+        setStatus(
+          "error",
+          `⚠️ Kết nối gửi tự động tạm gián đoạn. Quý khách bấm dòng "Mở trực tiếp ứng dụng Email" bên dưới hoặc bấm "Copy & Gửi Zalo 0968.144.142" để gửi ngay nhé!`
+        );
+        updateMailtoHref();
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+      }
     });
   }
 

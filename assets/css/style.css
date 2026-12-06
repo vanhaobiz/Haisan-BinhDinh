@@ -1163,15 +1163,139 @@ textarea {
   border-color: #fecdd3;
 }
 
-.order-note-input {
+.order-form-fields {
+  margin-top: 1rem;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.order-fields-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--ocean-800);
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 520px) {
+  .form-row-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.form-group label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-700);
+}
+
+.form-group .req {
+  color: var(--coral-600);
+}
+
+.form-input {
   width: 100%;
-  margin-top: 0.75rem;
-  padding: 0.7rem 0.9rem;
-  border-radius: 12px;
+  padding: 0.68rem 0.88rem;
+  border-radius: 10px;
   border: 1.5px solid var(--border);
   font-size: 0.92rem;
   color: var(--ink-900);
+  background: var(--ocean-50);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.form-input:focus {
+  border-color: var(--ocean-600);
   background: var(--white);
+  box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.14);
+}
+
+.form-input.invalid {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+.btn[disabled] {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.form-status {
+  display: none;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.form-status.success {
+  display: block;
+  background: var(--green-100);
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+}
+
+.form-status.error {
+  display: block;
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.order-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-500);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.order-divider::before,
+.order-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.mailto-inline-link {
+  display: block;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ocean-700);
+  text-decoration: underline;
+  padding: 0.2rem 0;
+}
+
+.mailto-inline-link:hover {
+  color: var(--coral-600);
 }
 
 .order-preview-box {

@@ -3,6 +3,7 @@
 Website bán hàng **Hải Sản Bình Định** — hải sản ghe câu Hoài Nhơn tươi sống, hải sản khô – 1 nắng và đặc sản truyền thống xứ Nẫu.
 
 - **Zalo / Hotline đặt hàng:** `0968.144.142` ([https://zalo.me/0968144142](https://zalo.me/0968144142))
+- **Email nhận đơn hàng:** `phamthidi142@gmail.com`
 - **Facebook chính chủ:** [ElySubi Pham](https://www.facebook.com/pham.nhi.96155)
 - **Website trực tiếp (GitHub Pages):** [https://vanhaobiz.github.io/Haisan-BinhDinh/](https://vanhaobiz.github.io/Haisan-BinhDinh/)
 
