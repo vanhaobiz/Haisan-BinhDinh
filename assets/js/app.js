@@ -201,6 +201,166 @@ const GALLERY = [
 let activeCategory = "all";
 let searchTerm = "";
 const cart = new Map(); // productId -> quantity
+const ORDER_HISTORY_KEY = "hsbd_order_history_v1";
+
+function loadOrderHistory() {
+  try {
+    const raw = localStorage.getItem(ORDER_HISTORY_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveOrderHistory(list) {
+  try {
+    localStorage.setItem(ORDER_HISTORY_KEY, JSON.stringify(list.slice(0, 30)));
+  } catch (_) {}
+}
+
+function generateOrderCode() {
+  const now = new Date();
+  const dd = String(now.getDate()).padStart(2, "0");
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const rnd = String(Math.floor(1000 + Math.random() * 9000));
+  return `HSBD-${dd}${mm}-${rnd}`;
+}
+
+function buildPrefilledGFormUrl({ name = "", phone = "", address = "", items = "", note = "" }) {
+  const params = new URLSearchParams({ usp: "pp_url" });
+  if (name) params.set(GFORM_ENTRIES.name, name);
+  if (phone) params.set(GFORM_ENTRIES.phone, phone);
+  if (address) params.set(GFORM_ENTRIES.address, address);
+  if (items) params.set(GFORM_ENTRIES.items, items);
+  if (note) params.set(GFORM_ENTRIES.note, note);
+  return `${GOOGLE_FORM_VIEW_URL}?${params.toString()}`;
+}
+
+function addOrderRecord(record) {
+  const list = loadOrderHistory();
+  list.unshift(record);
+  saveOrderHistory(list);
+  renderOrderHistory();
+}
+
+function switchOrderTab(tabName) {
+  const tabNew = document.getElementById("tabNewOrder");
+  const tabHist = document.getElementById("tabOrderHistory");
+  const panelNew = document.getElementById("panelNewOrder");
+  const panelHist = document.getElementById("panelOrderHistory");
+  const isHist = tabName === "history";
+  if (tabNew) {
+    tabNew.classList.toggle("active", !isHist);
+    tabNew.setAttribute("aria-selected", String(!isHist));
+  }
+  if (tabHist) {
+    tabHist.classList.toggle("active", isHist);
+    tabHist.setAttribute("aria-selected", String(isHist));
+  }
+  if (panelNew) panelNew.hidden = isHist;
+  if (panelHist) panelHist.hidden = !isHist;
+}
+
+function renderOrderHistory() {
+  const listEl = document.getElementById("orderHistoryList");
+  const countEl = document.getElementById("orderHistoryCount");
+  const list = loadOrderHistory();
+  if (countEl) countEl.textContent = String(list.length);
+  if (!listEl) return;
+
+  if (list.length === 0) {
+    listEl.innerHTML = `
+      <div class="cart-empty-msg" style="grid-column:1/-1;">
+        Chưa có đơn hàng nào được lưu trên thiết bị này. Khi bạn gửi đơn ở mục <strong>"Tạo đơn mới"</strong>, mã đơn và chi tiết sẽ tự động xuất hiện tại đây để bạn theo dõi hoặc gửi lại bất cứ lúc nào.
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = list
+    .map((ord) => {
+      const gformBadge = ord.gformSent
+        ? `<span class="ch-badge ok">✓ Google Form: Đã ghi nhận</span>`
+        : `<span class="ch-badge warn">! Google Form: Chưa gửi</span>`;
+      const emailBadge =
+        ord.emailStatus === "sent"
+          ? `<span class="ch-badge ok">✓ Email: Đã gửi</span>`
+          : ord.emailStatus === "needs_activation"
+          ? `<span class="ch-badge warn">⏳ Email: Chờ kích hoạt hộp thư shop</span>`
+          : `<span class="ch-badge warn">! Email: Gửi dự phòng</span>`;
+
+      const prefillUrl = buildPrefilledGFormUrl({
+        name: ord.name,
+        phone: ord.phone,
+        address: ord.address,
+        items: ord.items,
+        note: ord.note
+      });
+      const mailtoUrl = `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent(
+        `Đơn Hàng ${ord.code} — Hải Sản Bình Định`
+      )}&body=${encodeURIComponent(ord.fullMessage)}`;
+
+      return `
+        <article class="history-card" data-code="${escapeHtml(ord.code)}">
+          <div class="history-card-top">
+            <span class="history-code">Mã đơn: ${escapeHtml(ord.code)}</span>
+            <span class="history-time">${escapeHtml(ord.createdAt)}</span>
+          </div>
+          <div class="history-badges">
+            ${gformBadge}
+            ${emailBadge}
+          </div>
+          <p class="history-customer">
+            <strong>${escapeHtml(ord.name || "Khách đặt nhanh")}</strong>
+            ${ord.phone ? ` • ${escapeHtml(ord.phone)}` : ""}
+            ${ord.address ? `<br />📍 ${escapeHtml(ord.address)}` : ""}
+          </p>
+          <div class="history-items">${escapeHtml(ord.items || ord.fullMessage)}</div>
+          <div class="history-actions">
+            <button type="button" class="history-btn" data-hist-copy="${escapeHtml(ord.code)}">📋 Copy đơn</button>
+            <button type="button" class="history-btn" data-hist-zalo="${escapeHtml(ord.code)}">💬 Gửi Zalo</button>
+            <a href="${prefillUrl}" target="_blank" rel="noopener noreferrer" class="history-btn">📝 Mở Google Form</a>
+            <a href="${mailtoUrl}" class="history-btn">✉️ Gửi Email</a>
+            <button type="button" class="history-btn del" data-hist-del="${escapeHtml(ord.code)}">Xóa</button>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  listEl.querySelectorAll("[data-hist-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const ord = loadOrderHistory().find((x) => x.code === btn.dataset.histCopy);
+      if (!ord) return;
+      try {
+        await navigator.clipboard.writeText(ord.fullMessage);
+      } catch (_) {}
+      showToast(`Đã copy nội dung đơn ${ord.code}!`);
+    });
+  });
+
+  listEl.querySelectorAll("[data-hist-zalo]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const ord = loadOrderHistory().find((x) => x.code === btn.dataset.histZalo);
+      if (!ord) return;
+      try {
+        await navigator.clipboard.writeText(ord.fullMessage);
+      } catch (_) {}
+      showToast(`Đã copy đơn ${ord.code}! Đang mở Zalo ${HOTLINE_DISPLAY}...`);
+      window.open(ZALO_URL, "_blank", "noopener,noreferrer");
+    });
+  });
+
+  listEl.querySelectorAll("[data-hist-del]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const filtered = loadOrderHistory().filter((x) => x.code !== btn.dataset.histDel);
+      saveOrderHistory(filtered);
+      renderOrderHistory();
+      showToast("Đã xóa đơn khỏi lịch sử thiết bị");
+    });
+  });
+}
 
 // Font Size Controller (A- / A+)
 const FONT_STEPS = [90, 100, 112, 124, 136];
@@ -461,20 +621,13 @@ function updateMailtoHref() {
   // Also dynamically update Google Form pre-fill URL with selected items & customer info!
   const gformLink = document.getElementById("googleFormOrderBtn");
   if (gformLink) {
-    const params = new URLSearchParams({ usp: "pp_url" });
-    const nameVal = (document.getElementById("customerName")?.value || "").trim();
-    const phoneVal = (document.getElementById("customerPhone")?.value || "").trim();
-    const addrVal = (document.getElementById("customerAddress")?.value || "").trim();
-    const noteVal = (document.getElementById("orderNoteInput")?.value || "").trim();
-    const itemsVal = getOrderItemsSummary();
-
-    if (nameVal) params.set(GFORM_ENTRIES.name, nameVal);
-    if (phoneVal) params.set(GFORM_ENTRIES.phone, phoneVal);
-    if (addrVal) params.set(GFORM_ENTRIES.address, addrVal);
-    if (itemsVal) params.set(GFORM_ENTRIES.items, itemsVal);
-    if (noteVal) params.set(GFORM_ENTRIES.note, noteVal);
-
-    gformLink.href = `${GOOGLE_FORM_VIEW_URL}?${params.toString()}`;
+    gformLink.href = buildPrefilledGFormUrl({
+      name: (document.getElementById("customerName")?.value || "").trim(),
+      phone: (document.getElementById("customerPhone")?.value || "").trim(),
+      address: (document.getElementById("customerAddress")?.value || "").trim(),
+      items: getOrderItemsSummary(),
+      note: (document.getElementById("orderNoteInput")?.value || "").trim()
+    });
   }
 }
 
@@ -622,7 +775,23 @@ document.addEventListener("DOMContentLoaded", () => {
   renderFilters();
   renderProducts();
   renderMiniOrder();
+  renderOrderHistory();
   renderGallery();
+
+  // Order panel tabs
+  const tabNew = document.getElementById("tabNewOrder");
+  const tabHist = document.getElementById("tabOrderHistory");
+  if (tabNew) tabNew.addEventListener("click", () => switchOrderTab("new"));
+  if (tabHist) tabHist.addEventListener("click", () => switchOrderTab("history"));
+
+  const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+  if (clearHistoryBtn) {
+    clearHistoryBtn.addEventListener("click", () => {
+      saveOrderHistory([]);
+      renderOrderHistory();
+      showToast("Đã xóa lịch sử đơn hàng trên thiết bị");
+    });
+  }
 
   // Search box
   const searchInput = document.getElementById("searchInput");
@@ -697,8 +866,13 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const fullMessage = composeOrderMessage();
-      const itemsText = getOrderItemsSummary() || (noteEl && noteEl.value.trim()) || "Tư vấn đặt hàng";
+      const orderCode = generateOrderCode();
+      const customerName = nameEl.value.trim();
+      const customerPhone = phoneEl.value.trim();
+      const customerAddr = addrEl.value.trim();
+      const customerNote = (noteEl && noteEl.value.trim()) || "";
+      const fullMessage = `[Mã đơn: ${orderCode}]\n${composeOrderMessage()}`;
+      const itemsText = getOrderItemsSummary() || customerNote || "Tư vấn đặt hàng";
       const originalBtnText = submitBtn ? submitBtn.textContent : "";
       if (submitBtn) {
         submitBtn.disabled = true;
@@ -706,20 +880,28 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (statusEl) statusEl.className = "form-status";
 
-      // Submit in parallel to BOTH Email (FormSubmit -> phamthidi142@gmail.com) AND Google Form!
-      const gformData = new FormData();
-      gformData.append(GFORM_ENTRIES.name, nameEl.value.trim());
-      gformData.append(GFORM_ENTRIES.phone, phoneEl.value.trim());
-      gformData.append(GFORM_ENTRIES.address, addrEl.value.trim());
-      gformData.append(GFORM_ENTRIES.items, itemsText);
-      gformData.append(GFORM_ENTRIES.note, (noteEl && noteEl.value.trim()) || "");
+      // 1. Submit to Google Form using standard application/x-www-form-urlencoded (URLSearchParams)
+      const gformParams = new URLSearchParams();
+      gformParams.append(GFORM_ENTRIES.name, customerName);
+      gformParams.append(GFORM_ENTRIES.phone, customerPhone);
+      gformParams.append(GFORM_ENTRIES.address, customerAddr);
+      gformParams.append(GFORM_ENTRIES.items, `[${orderCode}]\n${itemsText}`);
+      gformParams.append(GFORM_ENTRIES.note, customerNote);
+      gformParams.append("fvv", "1");
+      gformParams.append("pageHistory", "0");
 
       const gformPromise = fetch(GOOGLE_FORM_SUBMIT_URL, {
         method: "POST",
         mode: "no-cors",
-        body: gformData
-      }).then(() => true).catch(() => false);
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+        },
+        body: gformParams.toString()
+      })
+        .then(() => true)
+        .catch(() => false);
 
+      // 2. Submit to Email via FormSubmit with STRICT success verification (never trust HTTP 200 alone!)
       const emailPromise = fetch(FORMSUBMIT_AJAX_URL, {
         method: "POST",
         headers: {
@@ -727,32 +909,75 @@ document.addEventListener("DOMContentLoaded", () => {
           Accept: "application/json"
         },
         body: JSON.stringify({
-          _subject: `Đơn Đặt Hàng Hải Sản Bình Định — ${nameEl.value.trim()} (${phoneEl.value.trim()})`,
+          _subject: `[${orderCode}] Đơn Đặt Hàng Hải Sản Bình Định — ${customerName} (${customerPhone})`,
           _template: "table",
           _captcha: "false",
-          "Khách hàng": nameEl.value.trim(),
-          "Số điện thoại / Zalo": phoneEl.value.trim(),
-          "Địa chỉ giao hàng": addrEl.value.trim(),
-          "Ghi chú": (noteEl && noteEl.value.trim()) || "Không có",
+          "Mã đơn hàng": orderCode,
+          "Khách hàng": customerName,
+          "Số điện thoại / Zalo": customerPhone,
+          "Địa chỉ giao hàng": customerAddr,
+          "Ghi chú": customerNote || "Không có",
           "Chi tiết đơn hàng": fullMessage
         })
-      }).then(async (resp) => {
-        const data = await resp.json().catch(() => ({}));
-        return resp.ok && (data.success === "true" || data.success === true || resp.status === 200);
-      }).catch(() => false);
+      })
+        .then(async (resp) => {
+          const data = await resp.json().catch(() => ({}));
+          const isTrue = data.success === "true" || data.success === true;
+          const msg = String(data.message || "");
+          if (resp.ok && isTrue) {
+            return { ok: true, status: "sent", message: msg };
+          }
+          if (msg.toLowerCase().includes("activation")) {
+            return { ok: false, status: "needs_activation", message: msg };
+          }
+          return { ok: false, status: "failed", message: msg };
+        })
+        .catch(() => ({ ok: false, status: "failed", message: "Network error" }));
 
       try {
-        const [emailOk, gformOk] = await Promise.all([emailPromise, gformPromise]);
-        if (emailOk || gformOk) {
-          const channels = [
-            emailOk ? `Email (${ORDER_EMAIL})` : "",
-            gformOk ? "Google Form" : ""
-          ].filter(Boolean).join(" & ");
+        const [emailRes, gformOk] = await Promise.all([emailPromise, gformPromise]);
+
+        // Always save to local "Đơn đã đặt" order history so customer can track/resend immediately
+        addOrderRecord({
+          code: orderCode,
+          createdAt: new Date().toLocaleString("vi-VN"),
+          name: customerName,
+          phone: customerPhone,
+          address: customerAddr,
+          items: itemsText,
+          note: customerNote,
+          fullMessage,
+          gformSent: gformOk,
+          emailStatus: emailRes.status
+        });
+
+        if (emailRes.ok && gformOk) {
           setStatus(
             "success",
-            `✅ Đã gửi đơn hàng thành công qua ${channels}! Út Nhị sẽ liên hệ xác nhận qua số ${phoneEl.value.trim()} sớm nhất.`
+            `✅ Đã gửi đơn [${orderCode}] thành công qua Email (${ORDER_EMAIL}) & Google Form! Đơn đã lưu vào mục "Đơn đã đặt". Út Nhị sẽ liên hệ số ${customerPhone} sớm nhất.`
           );
-          showToast(`Đã gửi đơn thành công qua ${channels}!`);
+          showToast(`Đã gửi đơn ${orderCode} thành công qua Email & Google Form!`);
+          cart.clear();
+          emailForm.reset();
+          renderProducts();
+          renderMiniOrder();
+        } else if (gformOk && emailRes.status === "needs_activation") {
+          setStatus(
+            "warn",
+            `✅ Đơn [${orderCode}] đã gửi lưu vào Google Form & mục "Đơn đã đặt"! ⚠️ Riêng kênh Email tự động đang chờ chủ shop bấm nút "Activate Form" trong hộp thư ${ORDER_EMAIL} (kiểm tra cả mục Spam). Quý khách có thể bấm "Copy & Gửi Zalo 0968.144.142" để shop chốt đơn ngay!`
+          );
+          showToast(`Đơn ${orderCode} đã lưu vào Google Form & mục Đơn đã đặt!`);
+          cart.clear();
+          emailForm.reset();
+          renderProducts();
+          renderMiniOrder();
+        } else if (emailRes.ok || gformOk) {
+          const okLabel = emailRes.ok ? `Email (${ORDER_EMAIL})` : "Google Form";
+          setStatus(
+            "success",
+            `✅ Đơn [${orderCode}] đã gửi thành công qua ${okLabel} và lưu vào mục "Đơn đã đặt"! Út Nhị sẽ liên hệ số ${customerPhone} sớm nhất.`
+          );
+          showToast(`Đã gửi đơn ${orderCode} qua ${okLabel}!`);
           cart.clear();
           emailForm.reset();
           renderProducts();
@@ -763,7 +988,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (_) {
         setStatus(
           "error",
-          `⚠️ Kết nối gửi tự động tạm gián đoạn. Quý khách bấm "Mở Link Đặt Hàng Google Form" hoặc "Copy & Gửi Zalo 0968.144.142" bên dưới để gửi ngay nhé!`
+          `⚠️ Kết nối gửi tự động tạm gián đoạn. Đơn [${orderCode}] đã lưu tại mục "Đơn đã đặt" — quý khách bấm "Mở Link Đặt Hàng Google Form" hoặc "Copy & Gửi Zalo 0968.144.142" bên dưới để gửi ngay nhé!`
         );
         updateMailtoHref();
       } finally {

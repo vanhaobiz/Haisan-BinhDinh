@@ -38,6 +38,7 @@
         <a href="#trang-chu">Trang chủ</a>
         <a href="#cam-ket">Cam kết</a>
         <a href="#thuc-don">Thực đơn</a>
+        <a href="#gio-hang-nhanh">Đơn hàng</a>
         <a href="#hang-ve">Hàng về thực tế</a>
         <a href="#huong-dan">Đặt hàng</a>
         <a href="#lien-he">Liên hệ</a>
@@ -72,6 +73,7 @@
       <a href="#trang-chu">1. Trang Chủ &amp; Banner</a>
       <a href="#cam-ket">2. Cam Kết Chất Lượng Biển Quê</a>
       <a href="#thuc-don">3. Thực Đơn Hải Sản</a>
+      <a href="#gio-hang-nhanh">🧺 Mục Đơn Hàng &amp; Lịch Sử Đơn</a>
       <a href="#hang-ve">4. Hình Ảnh Hàng Về Thực Tế</a>
       <a href="#huong-dan">5. Hướng Dẫn Đặt Hàng &amp; Giao Nhận</a>
       <a href="#lien-he">6. Kết Nối Chính Chủ &amp; Liên Hệ</a>
@@ -229,125 +231,160 @@
 
         <div id="productGrid" class="product-grid"></div>
 
-        <!-- GIỎ HÀNG NHANH & ĐẶT HÀNG EMAIL + GOOGLE FORM -->
+        <!-- MỤC ĐƠN HÀNG: TẠO ĐƠN MỚI + LỊCH SỬ ĐƠN HÀNG ĐÃ ĐẶT -->
         <div id="gio-hang-nhanh" class="mini-order-panel">
           <div class="mini-order-head">
-            <h3>🧺 Giỏ Hàng Nhanh — Đặt Hàng Email &amp; Google Form (<span id="miniOrderCount">0</span> phần đã chọn)</h3>
-            <button type="button" id="clearCartBtn" class="btn-clear-cart">Làm trống đơn</button>
+            <div>
+              <h3>🧺 Mục Đơn Hàng (<span id="miniOrderCount">0</span> phần đang chọn)</h3>
+              <p class="mini-order-sub">Gửi song song về Email <strong>phamthidi142@gmail.com</strong> &amp; <strong>Google Form</strong>, tự lưu mã đơn để tra cứu lại.</p>
+            </div>
+            <div class="order-head-actions">
+              <div class="order-tabs" role="tablist" aria-label="Chuyển mục đơn hàng">
+                <button type="button" id="tabNewOrder" class="order-tab-btn active" role="tab" aria-selected="true">
+                  📝 Tạo đơn mới
+                </button>
+                <button type="button" id="tabOrderHistory" class="order-tab-btn" role="tab" aria-selected="false">
+                  📦 Đơn đã đặt (<span id="orderHistoryCount">0</span>)
+                </button>
+              </div>
+              <button type="button" id="clearCartBtn" class="btn-clear-cart">Làm trống giỏ</button>
+            </div>
           </div>
 
-          <form
-            id="emailOrderForm"
-            class="mini-order-grid"
-            action="https://formsubmit.co/phamthidi142@gmail.com"
-            method="POST"
-            novalidate
-          >
-            <input type="hidden" name="_subject" value="Đơn Đặt Hàng Mới — Hải Sản Bình Định" />
-            <input type="hidden" name="_template" value="table" />
-            <input type="hidden" name="_captcha" value="false" />
+          <div id="panelNewOrder" class="order-tab-panel active">
+            <form
+              id="emailOrderForm"
+              class="mini-order-grid"
+              action="https://formsubmit.co/phamthidi142@gmail.com"
+              method="POST"
+              novalidate
+            >
+              <input type="hidden" name="_subject" value="Đơn Đặt Hàng Mới — Hải Sản Bình Định" />
+              <input type="hidden" name="_template" value="table" />
+              <input type="hidden" name="_captcha" value="false" />
 
-            <div>
-              <div id="cartList" class="cart-list"></div>
+              <div>
+                <div id="cartList" class="cart-list"></div>
 
-              <div class="order-form-fields">
-                <p class="order-fields-title">📝 Thông tin người nhận hàng:</p>
-                <div class="form-row-2">
+                <div class="order-form-fields">
+                  <p class="order-fields-title">📝 Thông tin người nhận hàng:</p>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="customerName">Họ và tên <span class="req">*</span></label>
+                      <input
+                        type="text"
+                        id="customerName"
+                        name="Họ và tên"
+                        class="form-input"
+                        placeholder="VD: Chị Lan / Anh Minh"
+                        required
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label for="customerPhone">Số điện thoại / Zalo <span class="req">*</span></label>
+                      <input
+                        type="tel"
+                        id="customerPhone"
+                        name="Số điện thoại"
+                        class="form-input"
+                        placeholder="VD: 09xx.xxx.xxx"
+                        required
+                      />
+                    </div>
+                  </div>
+
                   <div class="form-group">
-                    <label for="customerName">Họ và tên <span class="req">*</span></label>
+                    <label for="customerAddress">Địa chỉ giao hàng <span class="req">*</span></label>
                     <input
                       type="text"
-                      id="customerName"
-                      name="Họ và tên"
+                      id="customerAddress"
+                      name="Địa chỉ giao hàng"
                       class="form-input"
-                      placeholder="VD: Chị Lan / Anh Minh"
+                      placeholder="VD: Căn hộ Samsora Riverside, Đồng Nai / Quận ... TP.HCM"
                       required
                     />
                   </div>
+
                   <div class="form-group">
-                    <label for="customerPhone">Số điện thoại / Zalo <span class="req">*</span></label>
+                    <label for="orderNoteInput">Ghi chú thêm (không bắt buộc)</label>
                     <input
-                      type="tel"
-                      id="customerPhone"
-                      name="Số điện thoại"
+                      type="text"
+                      id="orderNoteInput"
+                      name="Ghi chú"
                       class="form-input"
-                      placeholder="VD: 09xx.xxx.xxx"
-                      required
+                      placeholder="VD: Giao chiều 5h, làm sạch giúp, chọn mực size lớn..."
                     />
                   </div>
                 </div>
-
-                <div class="form-group">
-                  <label for="customerAddress">Địa chỉ giao hàng <span class="req">*</span></label>
-                  <input
-                    type="text"
-                    id="customerAddress"
-                    name="Địa chỉ giao hàng"
-                    class="form-input"
-                    placeholder="VD: Căn hộ Samsora Riverside, Đồng Nai / Quận ... TP.HCM"
-                    required
-                  />
-                </div>
-
-                <div class="form-group">
-                  <label for="orderNoteInput">Ghi chú thêm (không bắt buộc)</label>
-                  <input
-                    type="text"
-                    id="orderNoteInput"
-                    name="Ghi chú"
-                    class="form-input"
-                    placeholder="VD: Giao chiều 5h, làm sạch giúp, chọn mực size lớn..."
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div class="order-preview-box">
-              <p class="order-preview-label">📋 Chi tiết đơn hàng gửi về phamthidi142@gmail.com:</p>
-              <textarea
-                id="orderMessageBox"
-                name="Chi tiết đơn hàng"
-                class="order-message-text"
-                readonly
-                aria-label="Nội dung đơn hàng"
-              ></textarea>
-
-              <div id="orderFormStatus" class="form-status" role="status" aria-live="polite"></div>
-
-              <button type="submit" id="sendEmailOrderBtn" class="btn btn-coral btn-full">
-                📧 Gửi Đơn Qua Email &amp; Lưu Google Form
-              </button>
-
-              <a
-                id="googleFormOrderBtn"
-                href="https://docs.google.com/forms/d/e/1FAIpQLScFQLWHMVEBSHnYH_R0ztxqsWTPyPUa2C0Qv3zAxmiFtdvqZA/viewform"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-gform btn-full"
-              >
-                📝 Mở Link Đặt Hàng Google Form (Tự Điền Sẵn Đơn)
-              </a>
-
-              <div class="order-divider"><span>Hoặc gửi nhanh qua Zalo / Facebook</span></div>
-
-              <div class="order-cta-group">
-                <button type="button" id="copyZaloBtn" class="btn btn-zalo">
-                  💬 Copy &amp; Gửi Zalo 0968.144.142
-                </button>
-                <button type="button" id="copyFbBtn" class="btn btn-fb">
-                  📘 Nhắn Facebook Đặt Hàng
-                </button>
               </div>
 
-              <a
-                id="mailtoFallbackLink"
-                href="mailto:phamthidi142@gmail.com"
-                class="mailto-inline-link"
-              >
-                ✉️ Mở trực tiếp ứng dụng Email gửi tới phamthidi142@gmail.com
-              </a>
+              <div class="order-preview-box">
+                <p class="order-preview-label">📋 Chi tiết đơn hàng gửi về phamthidi142@gmail.com &amp; Google Form:</p>
+                <textarea
+                  id="orderMessageBox"
+                  name="Chi tiết đơn hàng"
+                  class="order-message-text"
+                  readonly
+                  aria-label="Nội dung đơn hàng"
+                ></textarea>
+
+                <div id="orderFormStatus" class="form-status" role="status" aria-live="polite"></div>
+
+                <button type="submit" id="sendEmailOrderBtn" class="btn btn-coral btn-full">
+                  📧 Gửi Đơn Qua Email &amp; Lưu Google Form
+                </button>
+
+                <a
+                  id="googleFormOrderBtn"
+                  href="https://docs.google.com/forms/d/e/1FAIpQLScFQLWHMVEBSHnYH_R0ztxqsWTPyPUa2C0Qv3zAxmiFtdvqZA/viewform"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-gform btn-full"
+                >
+                  📝 Mở Link Đặt Hàng Google Form (Tự Điền Sẵn Đơn)
+                </a>
+
+                <div class="order-divider"><span>Hoặc gửi nhanh qua Zalo / Facebook</span></div>
+
+                <div class="order-cta-group">
+                  <button type="button" id="copyZaloBtn" class="btn btn-zalo">
+                    💬 Copy &amp; Gửi Zalo 0968.144.142
+                  </button>
+                  <button type="button" id="copyFbBtn" class="btn btn-fb">
+                    📘 Nhắn Facebook Đặt Hàng
+                  </button>
+                </div>
+
+                <a
+                  id="mailtoFallbackLink"
+                  href="mailto:phamthidi142@gmail.com"
+                  class="mailto-inline-link"
+                >
+                  ✉️ Mở trực tiếp ứng dụng Email gửi tới phamthidi142@gmail.com
+                </a>
+              </div>
+            </form>
+          </div>
+
+          <div id="panelOrderHistory" class="order-tab-panel" hidden>
+            <div class="history-head-bar">
+              <p class="history-note">
+                Các đơn hàng bạn đã gửi trên thiết bị này được lưu lại kèm <strong>Mã đơn</strong> và trạng thái gửi tới từng kênh để dễ dàng kiểm tra hoặc gửi lại qua Zalo / Email / Google Form.
+              </p>
+              <div class="history-admin-links">
+                <a
+                  href="https://docs.google.com/forms/d/1d1QM6rzqd9quloo76VpdQ0mkRkSwwOdYIQo92vlO5xk/edit#responses"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-admin-link"
+                >
+                  📊 Xem Bảng Đơn Google Form (Chủ shop)
+                </a>
+                <button type="button" id="clearHistoryBtn" class="btn-clear-cart">Xóa lịch sử</button>
+              </div>
             </div>
-          </form>
+            <div id="orderHistoryList" class="history-list"></div>
+          </div>
         </div>
       </div>
     </section>
