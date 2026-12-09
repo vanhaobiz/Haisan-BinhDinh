@@ -51,9 +51,9 @@
           <button type="button" id="fontIncBtn" class="font-btn" title="Tăng cỡ chữ" aria-label="Tăng cỡ chữ">A+</button>
         </div>
 
-        <button type="button" id="navCartBtn" class="nav-cart-btn" aria-label="Xem giỏ hàng nhanh">
-          <span class="nav-cart-icon" aria-hidden="true">🧺</span>
-          <span class="nav-cart-text">Đơn hàng</span>
+        <button type="button" id="navCartBtn" class="nav-cart-btn" aria-label="Mở giỏ hàng" aria-controls="cartDrawer" aria-expanded="false">
+          <span class="nav-cart-icon" aria-hidden="true">🛒</span>
+          <span class="nav-cart-text">Giỏ hàng</span>
           <span id="navCartCount" class="nav-cart-count">0</span>
         </button>
 
@@ -555,10 +555,10 @@
     </div>
   </footer>
 
-  <!-- CỤM NÚT NỔI GÓC DƯỚI BÊN PHẢI (ZALO + GỌI ĐIỆN + ĐƠN HÀNG) -->
-  <div class="floating-cta" aria-label="Liên hệ nhanh">
-    <button type="button" id="floatCartBtn" class="float-btn float-cart" aria-label="Xem đơn hàng đã chọn">
-      🧺 Đơn (<span id="floatCartCount">0</span>)
+  <!-- CỤM NÚT NỔI GÓC DƯỚI BÊN PHẢI (GIỎ HÀNG + ZALO + GỌI ĐIỆN) -->
+  <div class="floating-cta" aria-label="Giỏ hàng và liên hệ nhanh">
+    <button type="button" id="floatCartBtn" class="float-btn float-cart" aria-label="Mở giỏ hàng" aria-controls="cartDrawer">
+      🛒 Giỏ hàng (<span id="floatCartCount">0</span>)
     </button>
     <a
       href="https://zalo.me/0968144142"
@@ -572,6 +572,35 @@
     <a href="tel:0968144142" class="float-btn float-call" aria-label="Gọi Hotline 0968.144.142">
       📞 Gọi 0968.144.142
     </a>
+  </div>
+
+  <!-- NGĂN KÉO GIỎ HÀNG (CART DRAWER) -->
+  <div id="cartDrawerBackdrop" class="cart-drawer-backdrop" aria-hidden="true">
+    <aside id="cartDrawer" class="cart-drawer" role="dialog" aria-modal="true" aria-label="Giỏ hàng Hải Sản Bình Định">
+      <div class="cart-drawer-head">
+        <h3>🛒 Giỏ Hàng Của Bạn (<span id="drawerCartCount">0</span> phần)</h3>
+        <button type="button" id="closeCartDrawerBtn" class="cart-drawer-close" aria-label="Đóng giỏ hàng">✕</button>
+      </div>
+
+      <div id="drawerCartBody" class="cart-drawer-body"></div>
+
+      <div class="cart-drawer-foot">
+        <button type="button" id="drawerCheckoutBtn" class="btn btn-coral btn-full">
+          ✅ Tiến Hành Đặt Hàng (Email &amp; Google Form)
+        </button>
+        <div class="drawer-foot-row">
+          <button type="button" id="drawerZaloBtn" class="btn btn-zalo">
+            💬 Gửi Zalo Ngay
+          </button>
+          <button type="button" id="drawerHistoryBtn" class="btn btn-ocean">
+            📦 Đơn Đã Đặt
+          </button>
+        </div>
+        <button type="button" id="drawerClearBtn" class="drawer-clear-link">
+          🗑️ Xóa toàn bộ giỏ hàng
+        </button>
+      </div>
+    </aside>
   </div>
 
   <!-- LIGHTBOX PHÓNG TO ẢNH -->

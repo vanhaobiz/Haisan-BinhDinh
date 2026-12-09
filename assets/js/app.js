@@ -506,11 +506,11 @@ function renderProducts() {
             <div class="product-actions">
               ${
                 qty === 0
-                  ? `<button type="button" class="btn-select-item" data-action="add" data-id="${p.id}">+ Chọn Đặt Món</button>`
+                  ? `<button type="button" class="btn-select-item" data-action="add" data-id="${p.id}">🛒 Thêm Vào Giỏ Hàng</button>`
                   : `
                     <div class="qty-control">
                       <button type="button" class="qty-btn" data-action="dec" data-id="${p.id}" aria-label="Giảm số lượng">−</button>
-                      <span class="qty-val">Đã chọn: ${qty} phần</span>
+                      <span class="qty-val">Trong giỏ: ${qty} phần</span>
                       <button type="button" class="qty-btn" data-action="inc" data-id="${p.id}" aria-label="Tăng số lượng">+</button>
                     </div>
                   `
@@ -638,6 +638,7 @@ function renderMiniOrder() {
   const floatCart = document.getElementById("floatCartBtn");
   const floatCartCount = document.getElementById("floatCartCount");
   const panelCount = document.getElementById("miniOrderCount");
+  const drawerCount = document.getElementById("drawerCartCount");
 
   let totalItems = 0;
   cart.forEach((q) => (totalItems += q));
@@ -645,9 +646,11 @@ function renderMiniOrder() {
   if (navCount) navCount.textContent = String(totalItems);
   if (panelCount) panelCount.textContent = String(totalItems);
   if (floatCartCount) floatCartCount.textContent = String(totalItems);
+  if (drawerCount) drawerCount.textContent = String(totalItems);
   if (floatCart) {
-    floatCart.classList.toggle("visible", totalItems > 0);
+    floatCart.classList.toggle("has-items", totalItems > 0);
   }
+  renderCartDrawer();
 
   if (cartList) {
     if (cart.size === 0) {
@@ -737,6 +740,76 @@ function renderGallery() {
   grid.querySelectorAll("[data-lightbox-src]").forEach((card) => {
     card.addEventListener("click", () => {
       openLightbox(card.dataset.lightboxSrc, card.dataset.lightboxCap);
+    });
+  });
+}
+
+function openCartDrawer() {
+  const bd = document.getElementById("cartDrawerBackdrop");
+  const navBtn = document.getElementById("navCartBtn");
+  if (!bd) return;
+  renderCartDrawer();
+  bd.classList.add("open");
+  bd.setAttribute("aria-hidden", "false");
+  if (navBtn) navBtn.setAttribute("aria-expanded", "true");
+}
+
+function closeCartDrawer() {
+  const bd = document.getElementById("cartDrawerBackdrop");
+  const navBtn = document.getElementById("navCartBtn");
+  if (!bd) return;
+  bd.classList.remove("open");
+  bd.setAttribute("aria-hidden", "true");
+  if (navBtn) navBtn.setAttribute("aria-expanded", "false");
+}
+
+function renderCartDrawer() {
+  const body = document.getElementById("drawerCartBody");
+  if (!body) return;
+
+  if (cart.size === 0) {
+    body.innerHTML = `
+      <div class="drawer-empty">
+        <p><strong>Giỏ hàng của bạn đang trống.</strong><br />Hãy chọn những món hải sản Bình Định tươi ngon từ thực đơn nhé!</p>
+        <button type="button" id="drawerBrowseBtn" class="btn btn-ocean">🦐 Xem Thực Đơn Ngay</button>
+      </div>
+    `;
+    const browseBtn = document.getElementById("drawerBrowseBtn");
+    if (browseBtn) {
+      browseBtn.addEventListener("click", () => {
+        closeCartDrawer();
+        const menu = document.getElementById("thuc-don");
+        if (menu) menu.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+    return;
+  }
+
+  const html = [];
+  cart.forEach((qty, id) => {
+    const p = PRODUCTS.find((item) => item.id === id);
+    if (!p) return;
+    html.push(`
+      <div class="drawer-item">
+        <img src="${p.image}" alt="${escapeHtml(p.name)}" class="drawer-item-img" />
+        <div class="drawer-item-info">
+          <strong>${escapeHtml(p.name)}</strong>
+          <span>${escapeHtml(p.price)}</span>
+          <div class="drawer-item-ctrl">
+            <button type="button" class="mini-qty-btn" data-drawer-act="dec" data-id="${p.id}" aria-label="Giảm">−</button>
+            <span class="drawer-qty-num">${qty}</span>
+            <button type="button" class="mini-qty-btn" data-drawer-act="inc" data-id="${p.id}" aria-label="Tăng">+</button>
+            <button type="button" class="mini-qty-btn del" data-drawer-act="remove" data-id="${p.id}" aria-label="Xóa">✕</button>
+          </div>
+        </div>
+      </div>
+    `);
+  });
+  body.innerHTML = html.join("");
+
+  body.querySelectorAll("[data-drawer-act]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      updateCart(btn.dataset.id, btn.dataset.drawerAct);
     });
   });
 }
@@ -1026,15 +1099,60 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Scroll to mini order panel
-  const scrollToOrder = () => {
-    const panel = document.getElementById("gio-hang-nhanh");
-    if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  // Open Cart Drawer from navbar & floating Cart button
   const navCartBtn = document.getElementById("navCartBtn");
   const floatCartBtn = document.getElementById("floatCartBtn");
-  if (navCartBtn) navCartBtn.addEventListener("click", scrollToOrder);
-  if (floatCartBtn) floatCartBtn.addEventListener("click", scrollToOrder);
+  if (navCartBtn) navCartBtn.addEventListener("click", openCartDrawer);
+  if (floatCartBtn) floatCartBtn.addEventListener("click", openCartDrawer);
+
+  // Cart Drawer actions
+  const closeDrawerBtn = document.getElementById("closeCartDrawerBtn");
+  const drawerBackdrop = document.getElementById("cartDrawerBackdrop");
+  if (closeDrawerBtn) closeDrawerBtn.addEventListener("click", closeCartDrawer);
+  if (drawerBackdrop) {
+    drawerBackdrop.addEventListener("click", (e) => {
+      if (e.target === drawerBackdrop) closeCartDrawer();
+    });
+  }
+
+  const drawerCheckoutBtn = document.getElementById("drawerCheckoutBtn");
+  if (drawerCheckoutBtn) {
+    drawerCheckoutBtn.addEventListener("click", () => {
+      closeCartDrawer();
+      switchOrderTab("new");
+      const panel = document.getElementById("gio-hang-nhanh");
+      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      const nameEl = document.getElementById("customerName");
+      if (nameEl) setTimeout(() => nameEl.focus(), 350);
+    });
+  }
+
+  const drawerZaloBtn = document.getElementById("drawerZaloBtn");
+  if (drawerZaloBtn) {
+    drawerZaloBtn.addEventListener("click", () => {
+      copyOrderAndOpen(ZALO_URL, `Zalo ${HOTLINE_DISPLAY}`);
+    });
+  }
+
+  const drawerHistoryBtn = document.getElementById("drawerHistoryBtn");
+  if (drawerHistoryBtn) {
+    drawerHistoryBtn.addEventListener("click", () => {
+      closeCartDrawer();
+      switchOrderTab("history");
+      const panel = document.getElementById("gio-hang-nhanh");
+      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  const drawerClearBtn = document.getElementById("drawerClearBtn");
+  if (drawerClearBtn) {
+    drawerClearBtn.addEventListener("click", () => {
+      cart.clear();
+      renderProducts();
+      renderMiniOrder();
+      showToast("Đã xóa toàn bộ sản phẩm trong giỏ hàng");
+    });
+  }
 
   // Mobile menu toggle
   const menuBtn = document.getElementById("mobileMenuBtn");
@@ -1062,6 +1180,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeLightbox();
+    if (e.key === "Escape") {
+      closeLightbox();
+      closeCartDrawer();
+    }
   });
 });
